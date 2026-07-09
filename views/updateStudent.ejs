@@ -47,7 +47,7 @@
 
             <div class="card-body">
 
-              <form action="/updateStudent/<%= students.student_id %>" method="POST">
+              <form action="/updateStudent/<%= students.student_id %>" method="POST" enctype="multipart/form-data">
 
                 <div class="mb-3">
                   <label for="name" class="form-label">
@@ -69,8 +69,12 @@
                   <label class="form-label">
                     Current Image
                   </label>
-
-                 <input type="text" class="form-control" name="image" value="<%= students.image %>" required>
+                  <div class="text-center">
+                    <input type="text" name="CurrentImage" value="<%= students.image %>" readonly>
+                    <img src="/images/<%= students.image %>" width="50%"><br><br>
+                    new image:<br> <input type="file" id="image" name="image" accept="image/*" value=<%= students.image %>><br><br>
+                  </div>
+                  
                 </div>
 
                 <div class="mb-3">

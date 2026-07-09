@@ -1,6 +1,16 @@
 const express = require('express');
 const mysql = require('mysql2');
 const app = express();
+const multer = require('multer');
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'public/images/');
+    },
+    filename: (req, file, cb)=>{
+        cb(null,file.originalname);
+    }
+});
+const upload = multer({ storage: storage });
 
 // Create MySQL connection 
 const connection = mysql.createConnection({
@@ -62,9 +72,15 @@ app.get('/student/:id', (req, res) => {
 app.get('/addStudent', (req, res) => {
     res.render('addStudent');
 });
-app.post('/addStudent', (req, res) => {
+app.post('/addStudent', upload.single('image'), (req, res) => {
     // Extract student data from the request body
-    const { name, dob, contact, image } = req.body;
+    const { name, dob, contact } = req.body;
+    let image;
+    if (req.file) {
+        image = req.file.filename; // Get the filename of the uploaded image
+    }else {
+        image = null; // Set image to null if no file was uploaded
+    }
     const sql = 'INSERT INTO student (name, dob, contact, image) VALUES (?, ?, ?, ?)';
     // Insert the new student into the database
     connection.query(sql, [name, dob, contact, image], (error, results) => {
@@ -98,10 +114,16 @@ app.get('/updateStudent/:id', (req,res) => {
     }
   });
 });
-app.post('/updateStudent/:id', (req, res) => {
+app.post('/updateStudent/:id',upload.single('image'), (req, res) => {
   const student_id = req.params.id;
   // Extract student data from the request body
-  const { name, dob, contact, image } = req.body;
+  const { name, dob, contact } = req.body;
+  let image;
+  if (req.file) {
+      image = req.file.filename; // Get the filename of the uploaded image
+  }else {
+      image = null; // Set image to null if no file was uploaded
+  }
   const sql = 'UPDATE student SET name = ? , dob = ?, contact = ?, image = ? WHERE student_id = ?';
   // Update the student in the database
   connection.query( sql , [name, dob, contact, image, student_id], (error, results) => {
